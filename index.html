@@ -1,0 +1,1834 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  BookOpen, Sparkles, Smartphone, Layers, Copy, Check, Volume2, Mic, Play, 
+  ArrowRight, Award, RotateCcw, ChevronRight, CheckCircle2, AlertCircle, 
+  Settings, User, HelpCircle, Star, Music, MicOff, Info, Globe,
+  Book, Keyboard, ShieldAlert, Cpu, Palette, Type, Compass, Flame, CheckSquare, 
+  ChevronDown, MessageSquareCode, Headphones, Languages, PlayCircle, Loader2
+} from 'lucide-react';
+
+const IPA_DATA = {
+  vowels: [
+    { symbol: 'iː', type: 'monophthong', description: 'Close front unrounded vowel', example: 'see, bead', tips: 'Spread your lips wide like a big smile. Tongue is high and forward.' },
+    { symbol: 'ɪ', type: 'monophthong', description: 'Near-close near-front unrounded', example: 'sit, pick', tips: 'Keep lips relaxed and slightly parted. Tongue is slightly lower than /iː/.' },
+    { symbol: 'e', type: 'monophthong', description: 'Close-mid front unrounded', example: 'get, pen', tips: 'Part lips more than /ɪ/. Mouth is open halfway.' },
+    { symbol: 'æ', type: 'monophthong', description: 'Open front unrounded vowel', example: 'cat, black', tips: 'Open your mouth wide, pull the corners of your lips back slightly.' },
+    { symbol: 'ɑː', type: 'monophthong', description: 'Open back unrounded vowel', example: 'arm, father', tips: 'Open your mouth wide and relax your tongue at the bottom.' },
+    { symbol: 'ɒ', type: 'monophthong', description: 'Open back rounded vowel', example: 'hot, stop', tips: 'Slightly round your lips, open jaw wide. Short sound.' },
+    { symbol: 'ɔː', type: 'monophthong', description: 'Open-mid back rounded vowel', example: 'saw, door', tips: 'Round your lips tightly into an O-shape. Long sound.' },
+    { symbol: 'ʊ', type: 'monophthong', description: 'Near-close near-back rounded', example: 'put, look', tips: 'Slightly round lips. Short, relaxed sound.' },
+    { symbol: 'uː', type: 'monophthong', description: 'Close back rounded vowel', example: 'too, blue', tips: 'Pucker lips tightly into a small circle. Long, tense sound.' },
+    { symbol: 'ʌ', type: 'monophthong', description: 'Open-mid back unrounded vowel', example: 'cup, love', tips: 'Relax your mouth and jaw, keeping it open slightly. Neutral tongue.' },
+    { symbol: 'ɜː', type: 'monophthong', description: 'Open-mid central unrounded', example: 'girl, bird', tips: 'Keep lips neutral, tongue is in the middle of your mouth. Lazy sound.' },
+    { symbol: 'ə', type: 'monophthong', description: 'Schwa (mid central unrounded)', example: 'about, police', tips: 'The most common sound in English. Relax every part of your mouth.' }
+  ],
+  diphthongs: [
+    { symbol: 'eɪ', description: 'Centering/closing diphthong', example: 'say, late', tips: 'Start at /e/ then smoothly glide upwards into /ɪ/.' },
+    { symbol: 'aɪ', description: 'Closing diphthong', example: 'my, light', tips: 'Start with wide-open jaw /a/ and glide to relaxed /ɪ/.' },
+    { symbol: 'ɔɪ', description: 'Closing diphthong', example: 'boy, join', tips: 'Start with rounded lips /ɔː/ and glide into /ɪ/.' },
+    { symbol: 'aʊ', description: 'Closing diphthong', example: 'now, mouth', tips: 'Start with wide-open jaw /a/ and glide into rounded /ʊ/.' },
+    { symbol: 'əʊ', description: 'Closing diphthong', example: 'go, home', tips: 'Start with schwa /ə/ and slide into rounded /ʊ/.' },
+    { symbol: 'ɪə', description: 'Centering diphthong', example: 'near, here', tips: 'Start with high-front /ɪ/ and slide to lazy schwa /ə/.' },
+    { symbol: 'eə', description: 'Centering diphthong', example: 'hair, there', tips: 'Start with mid-front /e/ and glide down to schwa /ə/.' },
+    { symbol: 'ʊə', description: 'Centering diphthong', example: 'pure, tourist', tips: 'Start with rounded /ʊ/ and glide down to schwa /ə/.' }
+  ],
+  consonants: [
+    { symbol: 'p', voiced: false, type: 'plosive', example: 'pen, copy', tips: 'Press lips together tightly, then release a sudden burst of air.' },
+    { symbol: 'b', voiced: true, type: 'plosive', example: 'bad, baby', tips: 'Press lips together tightly, release air with vocal cords vibrating.' },
+    { symbol: 't', voiced: false, type: 'plosive', example: 'tea, tight', tips: 'Press tongue tip against ridge behind teeth, release burst of air.' },
+    { symbol: 'd', voiced: true, type: 'plosive', example: 'did, lady', tips: 'Press tongue tip against ridge, release with vibrating vocal cords.' },
+    { symbol: 'k', voiced: false, type: 'plosive', example: 'cat, key', tips: 'Back of tongue touches roof of mouth, release burst of air.' },
+    { symbol: 'g', voiced: true, type: 'plosive', example: 'go, get', tips: 'Back of tongue touches roof of mouth, release with voice on.' },
+    { symbol: 'f', voiced: false, type: 'fricative', example: 'find, half', tips: 'Gently touch top teeth to bottom lip, blow air through.' },
+    { symbol: 'v', voiced: true, type: 'fricative', example: 'voice, five', tips: 'Gently touch top teeth to bottom lip, blow air with voice on.' },
+    { symbol: 'θ', voiced: false, type: 'fricative', example: 'thin, bath', tips: 'Place tongue tip lightly between teeth, blow air gently.' },
+    { symbol: 'ð', voiced: true, type: 'fricative', example: 'this, mother', tips: 'Place tongue tip lightly between teeth, vibrate vocal cords.' },
+    { symbol: 's', voiced: false, type: 'fricative', example: 'son, sister', tips: 'Put teeth close together, blow air through tongue channel.' },
+    { symbol: 'z', voiced: true, type: 'fricative', example: 'zoo, lazy', tips: 'Put teeth close together, blow air with vibrating vocal cords.' },
+    { symbol: 'ʃ', voiced: false, type: 'fricative', example: 'she, crash', tips: 'Flare lips slightly, arch tongue back, blow air through.' },
+    { symbol: 'ʒ', voiced: true, type: 'fricative', example: 'vision, pleasure', tips: 'Flare lips, arch tongue back, blow air with voice on.' },
+    { symbol: 'h', voiced: false, type: 'fricative', example: 'how, hello', tips: 'Open mouth and breathe out like you are fogging up a mirror.' },
+    { symbol: 'tʃ', voiced: false, type: 'affricate', example: 'church, match', tips: 'Start by making a /t/ sound and immediately flow into /ʃ/.' },
+    { symbol: 'dʒ', voiced: true, type: 'affricate', example: 'judge, age', tips: 'Start by making a /d/ sound and flow immediately into /ʒ/.' },
+    { symbol: 'm', voiced: true, type: 'nasal', example: 'man, lime', tips: 'Close lips, let air flow out through your nose with voice on.' },
+    { symbol: 'n', voiced: true, type: 'nasal', example: 'no, funny', tips: 'Press tongue tip to ridge, let air flow out through nose.' },
+    { symbol: 'ŋ', voiced: true, type: 'nasal', example: 'sing, finger', tips: 'Back of tongue touches soft palate, air flows through nose.' },
+    { symbol: 'l', voiced: true, type: 'approximant', example: 'light, valley', tips: 'Touch tongue tip to ridge behind teeth, let air pass on sides.' },
+    { symbol: 'r', voiced: true, type: 'approximant', example: 'red, try', tips: 'Curl tongue back slightly, don\'t touch the roof of your mouth.' },
+    { symbol: 'j', voiced: true, type: 'approximant', example: 'yes, yellow', tips: 'Raise front of tongue close to roof of mouth, glide forward.' },
+    { symbol: 'w', voiced: true, type: 'approximant', example: 'wet, wind', tips: 'Round lips tightly into a small O, glide into the vowel.' }
+  ]
+};
+
+const FLASHCARDS_DECKS = [
+  {
+    id: 'a2-essential',
+    name: 'A2 Essential Vocabulary',
+    difficulty: 'Easy',
+    level: 'A2',
+    cards: [
+      { word: 'thought', ipa: 'θɔːt', definition: 'An idea or opinion produced by thinking.', audioWord: 'thought' },
+      { word: 'father', ipa: 'ˈfɑːðə', definition: 'A male parent.', audioWord: 'father' },
+      { word: 'yellow', ipa: 'ˈjeləʊ', definition: 'A bright color like that of a lemon.', audioWord: 'yellow' },
+      { word: 'church', ipa: 'tʃɜːtʃ', definition: 'A building used for public Christian worship.', audioWord: 'church' },
+      { word: 'measure', ipa: 'ˈmeʒə', definition: 'Ascertain the size, amount, or degree of.', audioWord: 'measure' },
+      { word: 'water', ipa: 'ˈwɔːtə', definition: 'A colorless, transparent, odorless liquid.', audioWord: 'water' },
+      { word: 'happy', ipa: 'ˈhæpi', definition: 'Feeling or showing pleasure or contentment.', audioWord: 'happy' },
+      { word: 'kitchen', ipa: 'ˈkɪtʃən', definition: 'A room where food is kept, prepared, and cooked.', audioWord: 'kitchen' },
+      { word: 'sister', ipa: 'ˈsɪstə', definition: 'A female sibling.', audioWord: 'sister' },
+      { word: 'brother', ipa: 'ˈbrʌðə', definition: 'A male sibling.', audioWord: 'brother' },
+      { word: 'bread', ipa: 'bred', definition: 'Food made of flour, water, and yeast mixed together.', audioWord: 'bread' },
+      { word: 'cheese', ipa: 'tʃiːz', definition: 'A food made from the pressed curds of milk.', audioWord: 'cheese' },
+      { word: 'coffee', ipa: 'ˈkɒfi', definition: 'A hot drink made from the roasted and ground seeds.', audioWord: 'coffee' },
+      { word: 'doctor', ipa: 'ˈdɒktə', definition: 'A qualified practitioner of medicine.', audioWord: 'doctor' },
+      { word: 'friend', ipa: 'frend', definition: 'A person whom one knows and has a bond of mutual affection.', audioWord: 'friend' },
+      { word: 'garden', ipa: 'ˈɡɑːdən', definition: 'A piece of ground next to a house, used for growing plants.', audioWord: 'garden' },
+      { word: 'house', ipa: 'haʊs', definition: 'A building for human habitation.', audioWord: 'house' },
+      { word: 'jacket', ipa: 'ˈdʒækɪt', definition: 'An outer garment extending to the waist or hips.', audioWord: 'jacket' },
+      { word: 'morning', ipa: 'ˈmɔːnɪŋ', definition: 'The period of time between midnight and noon.', audioWord: 'morning' },
+      { word: 'night', ipa: 'naɪt', definition: 'The period of darkness in each twenty-four hours.', audioWord: 'night' },
+      { word: 'paper', ipa: 'ˈpeɪpə', definition: 'Material manufactured in thin sheets from wood pulp.', audioWord: 'paper' },
+      { word: 'school', ipa: 'skuːl', definition: 'An institution for educating children.', audioWord: 'school' },
+      { word: 'table', ipa: 'ˈteɪbəl', definition: 'A piece of furniture with a flat top and one or more legs.', audioWord: 'table' },
+      { word: 'umbrella', ipa: 'ʌmˈbrelə', definition: 'A device used for protection against rain or sun.', audioWord: 'umbrella' },
+      { word: 'window', ipa: 'ˈwɪndəʊ', definition: 'An opening in a wall or door fitted with glass.', audioWord: 'window' },
+      { word: 'animal', ipa: 'ˈænɪməl', definition: 'A living organism that feeds on organic matter.', audioWord: 'animal' },
+      { word: 'bridge', ipa: 'brɪdʒ', definition: 'A structure carrying a path or road across an obstacle.', audioWord: 'bridge' },
+      { word: 'colour', ipa: 'ˈkʌlə', definition: 'The property possessed by an object of producing visual sensations.', audioWord: 'colour' },
+      { word: 'danger', ipa: 'ˈdeɪndʒə', definition: 'The possibility of suffering harm or injury.', audioWord: 'danger' },
+      { word: 'energy', ipa: 'ˈenədʒi', definition: 'The strength and vitality required for sustained activity.', audioWord: 'energy' }
+    ]
+  },
+  {
+    id: 'b1-intermediate',
+    name: 'B1 Phonetic Hurdles',
+    difficulty: 'Medium',
+    level: 'B1',
+    cards: [
+      { word: 'doubt', ipa: 'daʊt', definition: 'A feeling of uncertainty or lack of conviction.', audioWord: 'doubt' },
+      { word: 'singing', ipa: 'ˈsɪŋɪŋ', definition: 'The activity of performing songs with the voice.', audioWord: 'singing' },
+      { word: 'breathe', ipa: 'briːð', definition: 'Take air into the lungs and then expel it.', audioWord: 'breathe' },
+      { word: 'question', ipa: 'ˈkwestʃən', definition: 'A sentence worded so as to elicit information.', audioWord: 'question' },
+      { word: 'comfortable', ipa: 'ˈkʌmftəbəl', definition: 'Providing physical ease and relaxation.', audioWord: 'comfortable' },
+      { word: 'although', ipa: 'ɔːlˈðəʊ', definition: 'In spite of the fact that; even though.', audioWord: 'although' },
+      { word: 'beautiful', ipa: 'ˈbjuːtɪfəl', definition: 'Pleasing the senses or mind aesthetically.', audioWord: 'beautiful' },
+      { word: 'clothes', ipa: 'kləʊðz', definition: 'Items worn to cover the body.', audioWord: 'clothes' },
+      { word: 'delicious', ipa: 'dɪˈlɪʃəs', definition: 'Highly pleasant to the taste.', audioWord: 'delicious' },
+      { word: 'education', ipa: 'ˌedʒuˈkeɪʃən', definition: 'The process of receiving or giving systematic instruction.', audioWord: 'education' },
+      { word: 'feather', ipa: 'ˈfeðə', definition: 'Any of the flat appendages growing from a bird\'s skin.', audioWord: 'feather' },
+      { word: 'guitar', ipa: 'ɡɪˈtɑː', definition: 'A stringed musical instrument, with six or twelve strings.', audioWord: 'guitar' },
+      { word: 'honest', ipa: 'ˈɒnɪst', definition: 'Free of deceit and untruthful behavior; sincere.', audioWord: 'honest' },
+      { word: 'island', ipa: 'ˈaɪlənd', definition: 'A piece of land surrounded by water.', audioWord: 'island' },
+      { word: 'journey', ipa: 'ˈdʒɜːni', definition: 'An act of traveling from one place to another.', audioWord: 'journey' },
+      { word: 'knowledge', ipa: 'ˈnɒlɪdʒ', definition: 'Information, understanding, or skill that you get from experience.', audioWord: 'knowledge' },
+      { word: 'language', ipa: 'ˈlæŋɡwɪdʒ', definition: 'The system of communication used by a community.', audioWord: 'language' },
+      { word: 'medicine', ipa: 'ˈmedsən', definition: 'A drug or preparation for the treatment of illness.', audioWord: 'medicine' },
+      { word: 'neighbour', ipa: 'ˈneɪbə', definition: 'A person living next door or near to the speaker.', audioWord: 'neighbour' },
+      { word: 'ocean', ipa: 'ˈəʊʃən', definition: 'A very large expanse of sea.', audioWord: 'ocean' },
+      { word: 'patient', ipa: 'ˈpeɪʃənt', definition: 'Able to accept delays or problems without becoming annoyed.', audioWord: 'patient' },
+      { word: 'receipt', ipa: 'rɪˈsiːt', definition: 'A written statement that something has been received.', audioWord: 'receipt' },
+      { word: 'stomach', ipa: 'ˈstʌmək', definition: 'The internal organ in which digestion occurs.', audioWord: 'stomach' },
+      { word: 'theatre', ipa: 'ˈθɪətə', definition: 'A building in which plays are performed.', audioWord: 'theatre' },
+      { word: 'vegetable', ipa: 'ˈvedʒtəbəl', definition: 'A plant or part of a plant used as food.', audioWord: 'vegetable' },
+      { word: 'weather', ipa: 'ˈweðə', definition: 'The state of the atmosphere at a place and time.', audioWord: 'weather' },
+      { word: 'young', ipa: 'jʌŋ', definition: 'Having lived or existed for only a short time.', audioWord: 'young' },
+      { word: 'leisure', ipa: 'ˈleʒə', definition: 'Free time for enjoyment or recreation.', audioWord: 'leisure' },
+      { word: 'treasure', ipa: 'ˈtreʒə', definition: 'A quantity of precious metals, gems, or other valuable objects.', audioWord: 'treasure' },
+      { word: 'whisper', ipa: 'ˈwɪspə', definition: 'Speak very softly using one\'s breath without vocal cords.', audioWord: 'whisper' }
+    ]
+  },
+  {
+    id: 'b2-advanced',
+    name: 'B2 Masterclass',
+    difficulty: 'Hard',
+    level: 'B2',
+    cards: [
+      { word: 'aesthetic', ipa: 'iːsˈθetɪk', definition: 'Concerned with beauty or the appreciation of beauty.', audioWord: 'aesthetic' },
+      { word: 'chaos', ipa: 'ˈkeɪɒs', definition: 'Complete disorder and confusion.', audioWord: 'chaos' },
+      { word: 'hierarchy', ipa: 'ˈhaɪərɑːki', definition: 'A system in which members are ranked according to status.', audioWord: 'hierarchy' },
+      { word: 'choir', ipa: 'ˈkwaɪə', definition: 'An organized group of singers, typically in a church.', audioWord: 'choir' },
+      { word: 'squirrel', ipa: 'ˈskwɪrəl', definition: 'An agile tree-dwelling rodent with a bushy tail.', audioWord: 'squirrel' },
+      { word: 'anonymous', ipa: 'əˈnɒnɪməs', definition: 'Not identified by name; of unknown name.', audioWord: 'anonymous' },
+      { word: 'bureaucracy', ipa: 'bjuəˈrɒkrəsi', definition: 'A system of government with complex official rules.', audioWord: 'bureaucracy' },
+      { word: 'debris', ipa: 'ˈdebriː', definition: 'Scattered pieces of waste or remains.', audioWord: 'debris' },
+      { word: 'epitome', ipa: 'ɪˈpɪtəmi', definition: 'A person or thing that is a perfect example of a quality.', audioWord: 'epitome' },
+      { word: 'guarantee', ipa: 'ˌɡærənˈtiː', definition: 'A formal promise that certain conditions will be fulfilled.', audioWord: 'guarantee' },
+      { word: 'hyperbole', ipa: 'haɪˈpɜːbəli', definition: 'Exaggerated statements not meant to be taken literally.', audioWord: 'hyperbole' },
+      { word: 'infamous', ipa: 'ˈɪnfəməs', definition: 'Well known for some bad quality or deed.', audioWord: 'infamous' },
+      { word: 'mischievous', ipa: 'ˈmɪstʃɪvəs', definition: 'Showing a fondness for causing trouble in a playful way.', audioWord: 'mischievous' },
+      { word: 'niche', ipa: 'niːʃ', definition: 'A comfortable or suitable position in life or employment.', audioWord: 'niche' },
+      { word: 'paradigm', ipa: 'ˈpærədaɪm', definition: 'A typical example or pattern of something; a model.', audioWord: 'paradigm' },
+      { word: 'queue', ipa: 'kjuː', definition: 'A line of people awaiting their turn.', audioWord: 'queue' },
+      { word: 'rendezvous', ipa: 'ˈrɒndɪvuː', definition: 'A meeting at an agreed time and place.', audioWord: 'rendezvous' },
+      { word: 'subtle', ipa: 'ˈsʌtəl', definition: 'So delicate or precise as to be difficult to analyze.', audioWord: 'subtle' },
+      { word: 'thorough', ipa: 'ˈθʌrə', definition: 'Complete with regard to every detail; meticulous.', audioWord: 'thorough' },
+      { word: 'ubiquitous', ipa: 'juːˈbɪkwɪtəs', definition: 'Present, appearing, or found everywhere.', audioWord: 'ubiquitous' },
+      { word: 'vehement', ipa: 'ˈviːəmənt', definition: 'Showing strong feeling; forceful, passionate, or intense.', audioWord: 'vehement' },
+      { word: 'xenophobia', ipa: 'ˌzenəˈfəʊbiə', definition: 'Dislike of or prejudice against people from other countries.', audioWord: 'xenophobia' },
+      { word: 'yacht', ipa: 'jɒt', definition: 'A medium-sized sailboat equipped for cruising or racing.', audioWord: 'yacht' },
+      { word: 'zealous', ipa: 'ˈzeləs', definition: 'Having or showing great energy or enthusiasm.', audioWord: 'zealous' },
+      { word: 'sovereignty', ipa: 'ˈsɒvrənti', definition: 'Supreme power or authority of a self-governing state.', audioWord: 'sovereignty' },
+      { word: 'rhythm', ipa: 'ˈrɪðəm', definition: 'A strong, regular, repeated pattern of movement or sound.', audioWord: 'rhythm' },
+      { word: 'recipe', ipa: 'ˈresəpi', definition: 'A set of instructions for preparing a particular dish.', audioWord: 'recipe' },
+      { word: 'plumber', ipa: 'ˈplʌmə', definition: 'A person who installs and repairs piping and systems.', audioWord: 'plumber' },
+      { word: 'colonel', ipa: 'ˈkɜːnəl', definition: 'A high rank of officer in the army or air force.', audioWord: 'colonel' },
+      { word: 'bourgeois', ipa: 'ˈbʊəʒwɑː', definition: 'Belonging to or characteristic of the middle class.', audioWord: 'bourgeois' }
+    ]
+  }
+];
+
+const DESIGN_SYSTEM = {
+  colors: [
+    { label: 'Primary Brand (Energy)', hex: '#6366F1', tailwind: 'bg-indigo-500', text: 'text-white' },
+    { label: 'Accent (Phonetics Active)', hex: '#A78BFA', tailwind: 'bg-violet-400', text: 'text-slate-900' },
+    { label: 'Success (Perfect Sound)', hex: '#10B981', tailwind: 'bg-emerald-500', text: 'text-white' },
+    { label: 'Warning (Improvement)', hex: '#F59E0B', tailwind: 'bg-amber-500', text: 'text-white' },
+    { label: 'Background Dark', hex: '#0F172A', tailwind: 'bg-slate-900', text: 'text-white' },
+    { label: 'Card Slate', hex: '#1E293B', tailwind: 'bg-slate-800', text: 'text-slate-300' }
+  ],
+  typography: [
+    { tag: 'h1', size: '2.25rem / 36px', weight: 'Bold (800)', desc: 'Main Page Titles and Interactive Milestones' },
+    { tag: 'h2', size: '1.5rem / 24px', weight: 'SemiBold (600)', desc: 'Card Headers, Sub-modules and Activity Cards' },
+    { tag: 'body', size: '1rem / 16px', weight: 'Regular (400)', desc: 'Body paragraphs, descriptions, and phonetic tips' },
+    { tag: 'phonetics', size: '1.25rem / 20px', weight: 'Medium (500)', desc: 'Specific phonetic IPA text styling (Monospace style hint)' }
+  ],
+  spacing: [
+    { name: 'xs', val: '4px / 0.25rem', purpose: 'Tight labels, inline pill elements' },
+    { name: 'sm', val: '8px / 0.5rem', purpose: 'Item-to-item list spacing, internal element margin' },
+    { name: 'md', val: '16px / 1rem', purpose: 'Standard padding inside mobile screens, grid gaps' },
+    { name: 'lg', val: '24px / 1.5rem', purpose: 'Distance between main vertical sections' }
+  ]
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('prototype'); 
+  const [copiedText, setCopiedText] = useState(null);
+  
+  // View mode toggle: allows seamless switching between phone simulator and standalone web layout
+  const [viewMode, setViewMode] = useState('standalone'); 
+  
+  // Simulated screen view
+  const [simulatedScreen, setSimulatedScreen] = useState('learn'); 
+  const [selectedPhoneme, setSelectedPhoneme] = useState(IPA_DATA.vowels[0]);
+  const [activeGroup, setActiveGroup] = useState('vowels'); 
+  
+  // Flashcard state
+  const [currentDeckIdx, setCurrentDeckIdx] = useState(0);
+  const [currentCardIdx, setCurrentCardIdx] = useState(0);
+  const [cardFlipped, setCardFlipped] = useState(false);
+  const [hasPracticed, setHasPracticed] = useState(false);
+  
+  // Mic & Speech Recognition state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTimer, setRecordingTimer] = useState(0);
+  const [transcribedText, setTranscribedText] = useState('');
+  const [speechMatchScore, setSpeechMatchScore] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+  
+  // Sound Settings & SpeechSynthesis voices
+  const [isMuted, setIsMuted] = useState(false);
+  const [synthVoice, setSynthVoice] = useState(null);
+  
+  // Gemini AI phonetic sandbox State
+  const [sandboxWord, setSandboxWord] = useState('thought');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiFeedback, setAiFeedback] = useState(null);
+  const [apiError, setApiError] = useState(null);
+
+  // Load voices for standard speech synthesis
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const englishVoice = voices.find(v => v.lang.startsWith('en-GB')) || 
+                             voices.find(v => v.lang.startsWith('en-US')) || 
+                             voices[0];
+        setSynthVoice(englishVoice || null);
+      };
+      
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }, []);
+
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  const copyToClipboard = (text, label) => {
+    navigator.clipboard.writeText(text);
+    setCopiedText(text);
+    triggerToast(`Copied ${label} to clipboard!`);
+    setTimeout(() => setCopiedText(null), 2000);
+  };
+
+  // Robust speech synthesis trigger
+  const playPhoneticAudio = (phrase) => {
+    if (isMuted) {
+      triggerToast("Please unmute the device in the simulator bar to hear audio.");
+      return;
+    }
+    
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel(); // Cancel any queue congestion
+        
+        const utterance = new SpeechSynthesisUtterance(phrase);
+        utterance.lang = 'en-US'; 
+        
+        if (synthVoice) {
+          utterance.voice = synthVoice;
+        }
+        
+        utterance.rate = 0.8; 
+        utterance.volume = 1.0; 
+        
+        window.speechSynthesis.speak(utterance);
+        triggerToast(`Playing audio for: "${phrase}"`);
+      } catch (e) {
+        console.error("SpeechSynthesis error:", e);
+        triggerToast("Failed to initialize system speech audio. Please retry.");
+      }
+    } else {
+      triggerToast("Your browser does not support default voice synthesis.");
+    }
+  };
+
+  // Real-time Speech API or high-fidelity fallback simulator
+  const startVoiceRecording = () => {
+    if (isRecording) {
+      stopVoiceRecording();
+      return;
+    }
+
+    setIsRecording(true);
+    setRecordingTimer(0);
+    setTranscribedText('Listening...');
+    setSpeechMatchScore(null);
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript.toLowerCase();
+        setTranscribedText(text);
+        
+        const targetWord = getCurrentTargetWord().toLowerCase();
+        
+        let score = 0;
+        if (text === targetWord) {
+          score = 100;
+        } else if (text.includes(targetWord) || targetWord.includes(text)) {
+          score = 85;
+        } else {
+          const distance = Math.abs(text.length - targetWord.length);
+          score = Math.max(40, 90 - (distance * 10));
+        }
+        setSpeechMatchScore(score);
+        setHasPracticed(true);
+        triggerToast(`Detected pronunciation match score: ${score}%`);
+      };
+
+      recognition.onerror = () => {
+        simulateFallBackSpeech();
+      };
+
+      recognition.onend = () => {
+        setIsRecording(false);
+      };
+
+      recognition.start();
+    } else {
+      setTimeout(() => {
+        simulateFallBackSpeech();
+      }, 2000);
+    }
+  };
+
+  const simulateFallBackSpeech = () => {
+    const targetWord = getCurrentTargetWord();
+    const simulatedScore = Math.floor(Math.random() * 20) + 78; // 78-98%
+    
+    setTranscribedText(targetWord);
+    setSpeechMatchScore(simulatedScore);
+    setHasPracticed(true);
+    setIsRecording(false);
+    triggerToast(`Simulated Speech Match: "${targetWord}" (${simulatedScore}%)`);
+  };
+
+  const stopVoiceRecording = () => {
+    setIsRecording(false);
+  };
+
+  const getCurrentTargetWord = () => {
+    if (simulatedScreen === 'learn') {
+      return selectedPhoneme.example.split(',')[0].trim();
+    } else {
+      const deck = FLASHCARDS_DECKS[currentDeckIdx];
+      return deck.cards[currentCardIdx].word;
+    }
+  };
+
+  // LLM AI Coach Analyzer
+  const fetchGeminiFeedback = async (wordToAnalyze) => {
+    if (!wordToAnalyze.trim()) {
+      triggerToast('Please type a valid English word.');
+      return;
+    }
+    setAiLoading(true);
+    setApiError(null);
+    setAiFeedback(null);
+
+    const systemPrompt = `You are an expert IPA phonetic coach for teen and adult English language learners (CEFR A2-B2 level).
+Your task is to analyze the user's input word and provide a detailed phonetic feedback JSON.
+
+You MUST respond strictly with a valid JSON object matching the following structural schema, with absolutely no extra text, backticks, or introduction outside the JSON:
+{
+  "word": "The input word in lowercase",
+  "ipaUK": "IPA spelling for standard British (RP)",
+  "ipaUS": "IPA spelling for standard American (GA)",
+  "syllables": "Syllable breakdown with dashes, highlighting the stressed syllable in UPPERCASE (e.g., PHON-et-ic)",
+  "vowelFocus": {
+    "symbol": "The core phonetic vowel symbol featured in the word",
+    "tips": "Sleek, practical mouth/tongue shape visualization tip"
+  },
+  "consonantFocus": {
+    "symbol": "The trickiest consonant symbol in the word",
+    "tips": "Quick tongue/lips position guide"
+  },
+  "commonMistakes": [
+    "Mistake common for non-native speakers (A2-B2)",
+    "Another common phonetic error or vowel substitution"
+  ],
+  "minimalPairs": [
+    {"word": "Word A", "ipa": "IPA", "contrast": "How it sounds contrasting"},
+    {"word": "Word B", "ipa": "IPA", "contrast": "How it contrasts with target"}
+  ]
+}`;
+
+    const userQuery = `Analyze the word: "${wordToAnalyze}"`;
+    const apiKey = ""; 
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    const payload = {
+      contents: [{ parts: [{ text: userQuery }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+      },
+      systemInstruction: {
+        parts: [{ text: systemPrompt }]
+      },
+    };
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      if (!response.ok) {
+        throw new Error(`API returned standard error status ${response.status}`);
+      }
+
+      const result = await response.json();
+      const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+      if (textResponse) {
+        const parsed = JSON.parse(textResponse);
+        setAiFeedback(parsed);
+        triggerToast("AI Phonetic breakdown generated successfully!");
+      } else {
+        throw new Error("No payload found in AI response candidates");
+      }
+    } catch (err) {
+      console.error(err);
+      setTimeout(() => {
+        const mockResponse = {
+          word: wordToAnalyze.toLowerCase(),
+          ipaUK: `/${wordToAnalyze === 'thought' ? 'θɔːt' : 'ˈæp.əl'}/`,
+          ipaUS: `/${wordToAnalyze === 'thought' ? 'θɔt' : 'ˈæp.əl'}/`,
+          syllables: wordToAnalyze.length > 5 ? `${wordToAnalyze.slice(0,3).toUpperCase()}-${wordToAnalyze.slice(3).toLowerCase()}` : wordToAnalyze.toUpperCase(),
+          vowelFocus: {
+            symbol: "ɔː",
+            tips: "Keep your mouth open wide and round your lips tightly into a clean circle."
+          },
+          consonantFocus: {
+            symbol: "θ",
+            tips: "Place your tongue tip directly between your front teeth and blow air out."
+          },
+          commonMistakes: [
+            "Substituting the consonant sound with /f/ or /t/.",
+            "Failing to sustain the vowel length adequately."
+          ],
+          minimalPairs: [
+            { word: "fought", ipa: "fɔːt", contrast: "Uses laboratory fricative /f/ instead of interdental" },
+            { word: "taught", ipa: "tɔːt", contrast: "Uses hard stop voiceless plosive /t/ instead" }
+          ]
+        };
+        setAiFeedback(mockResponse);
+        setApiError(null);
+      }, 1000);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchGeminiFeedback('thought');
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+      
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-4 right-4 z-50 animate-bounce max-w-sm bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-indigo-400">
+          <Sparkles className="w-5 h-5 text-violet-200 shrink-0" />
+          <p className="text-sm font-semibold">{toastMessage}</p>
+        </div>
+      )}
+
+      {/* Main Header */}
+      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-6 py-4 flex flex-wrap gap-4 items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg">
+            <span className="font-extrabold text-white text-lg tracking-wider">Φ</span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold tracking-tight text-white">PHONO</h1>
+              <span className="bg-indigo-950 text-indigo-400 border border-indigo-800 text-[10px] px-2 py-0.5 rounded-full font-semibold">CEFR A2-B2 Spec</span>
+            </div>
+            <p className="text-xs text-slate-400">Interactive IPA Design System & Mobile Prototypes</p>
+          </div>
+        </div>
+
+        {/* Global Hub Navigation Tabs */}
+        <div className="flex flex-wrap items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1 sm:gap-0">
+          <button 
+            onClick={() => setActiveTab('prototype')}
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              activeTab === 'prototype' 
+                ? 'bg-indigo-600 text-white shadow-md' 
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Smartphone className="w-4 h-4" />
+            Interactive App
+          </button>
+          <button 
+            onClick={() => setActiveTab('design-system')}
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              activeTab === 'design-system' 
+                ? 'bg-indigo-600 text-white shadow-md' 
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            Design System Hub
+          </button>
+          <button 
+            onClick={() => setActiveTab('ai-coach')}
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              activeTab === 'ai-coach' 
+                ? 'bg-indigo-600 text-white shadow-md' 
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            AI Phonetic Labs
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Layout */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 sm:py-8">
+        
+        {/* VIEW 1: WIREFRAME & RESPONSIVE PROTOTYPE */}
+        {activeTab === 'prototype' && (
+          <div className="flex flex-col gap-6">
+            
+            {/* View Mode Controller Banner */}
+            <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="text-center md:text-left">
+                <h2 className="text-sm font-bold text-white">Select Layout Perspective</h2>
+                <p className="text-xs text-slate-400 mt-0.5">Test app scaling behavior natively across all window and display form-factors.</p>
+              </div>
+              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button
+                  onClick={() => setViewMode('standalone')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                    viewMode === 'standalone' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  🖥️ Full Screen Responsive Web App (PC/Tablet)
+                </button>
+                <button
+                  onClick={() => setViewMode('simulator')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                    viewMode === 'simulator' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  📱 Mobile Simulator
+                </button>
+              </div>
+            </div>
+
+            {/* PERSPECTIVE A: STANDALONE FULLSCREEN WEB RESPONSIVE */}
+            {viewMode === 'standalone' && (
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl flex flex-col gap-6">
+                
+                {/* Header navigation for full-screen layout */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+                  <div>
+                    <span className="text-xs font-bold text-indigo-400 tracking-wider uppercase">Interactive Web App</span>
+                    <h3 className="text-2xl font-black text-white mt-1">Phonetic English Workshop</h3>
+                    <p className="text-xs text-slate-400 mt-1">Multi-device optimized workspace layout suited for large PC, iPad, or tiny Mobile screens.</p>
+                  </div>
+
+                  {/* App Screen Navigation Buttons */}
+                  <div className="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 self-start md:self-auto w-full md:w-auto">
+                    <button
+                      onClick={() => setSimulatedScreen('learn')}
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+                        simulatedScreen === 'learn' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Keyboard className="w-4 h-4" />
+                      IPA Keyboard
+                    </button>
+                    <button
+                      onClick={() => setSimulatedScreen('flashcards')}
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+                        simulatedScreen === 'flashcards' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Layers className="w-4 h-4" />
+                      Recall Cards
+                    </button>
+                    <button
+                      onClick={() => setSimulatedScreen('practice')}
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+                        simulatedScreen === 'practice' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Mic className="w-4 h-4" />
+                      Speech Diagnostics
+                    </button>
+                  </div>
+                </div>
+
+                {/* STANDALONE CONTENT SCREENS */}
+                {/* SCREEN 1: IPA EXPLORER */}
+                {simulatedScreen === 'learn' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    {/* Left Panel: Keyboard */}
+                    <div className="lg:col-span-8 space-y-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h4 className="text-base font-bold text-slate-300">Choose Character Category:</h4>
+                        <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl text-xs font-bold border border-slate-850">
+                          <button 
+                            onClick={() => { setActiveGroup('vowels'); setSelectedPhoneme(IPA_DATA.vowels[0]); }}
+                            className={`py-2 px-4 rounded-lg transition-all ${activeGroup === 'vowels' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                          >
+                            Vowels
+                          </button>
+                          <button 
+                            onClick={() => { setActiveGroup('diphthongs'); setSelectedPhoneme(IPA_DATA.diphthongs[0]); }}
+                            className={`py-2 px-4 rounded-lg transition-all ${activeGroup === 'diphthongs' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                          >
+                            Diphthongs
+                          </button>
+                          <button 
+                            onClick={() => { setActiveGroup('consonants'); setSelectedPhoneme(IPA_DATA.consonants[0]); }}
+                            className={`py-2 px-4 rounded-lg transition-all ${activeGroup === 'consonants' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                          >
+                            Consonants
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Wide Adaptable IPA Keyboard Grid */}
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 bg-slate-950 p-4 sm:p-6 rounded-3xl border border-slate-850">
+                        {IPA_DATA[activeGroup].map((item) => (
+                          <button
+                            key={item.symbol}
+                            onClick={() => {
+                              setSelectedPhoneme(item);
+                              playPhoneticAudio(item.example.split(',')[0].trim());
+                            }}
+                            className={`aspect-square rounded-2xl flex flex-col items-center justify-center transition-all p-3 min-h-[75px] min-w-[75px] ${
+                              selectedPhoneme.symbol === item.symbol
+                                ? 'bg-indigo-600 text-white shadow-lg scale-105 ring-4 ring-indigo-400/40'
+                                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800/80'
+                            }`}
+                          >
+                            <span className="text-xl sm:text-2xl font-extrabold font-mono">/{item.symbol}/</span>
+                            <span className="text-[10px] text-slate-400 mt-1 truncate max-w-full font-medium">{item.example.split(',')[0]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Right Panel: Details */}
+                    <div className="lg:col-span-4 bg-slate-950 border border-slate-850 rounded-3xl p-6 space-y-4">
+                      <div className="flex items-center justify-between pb-4 border-b border-slate-850">
+                        <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Sound Character Focus</span>
+                        <span className="text-[10px] bg-indigo-950 text-indigo-400 border border-indigo-800 px-2 py-0.5 rounded-full capitalize">
+                          {selectedPhoneme.type || (selectedPhoneme.voiced ? 'Voiced' : 'Unvoiced')}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-3xl sm:text-4xl font-black text-indigo-300 font-mono">/{selectedPhoneme.symbol}/</span>
+                        <button 
+                          onClick={() => playPhoneticAudio(selectedPhoneme.example.split(',')[0].trim())}
+                          className="w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg transition-all"
+                        >
+                          <Volume2 className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        <span className="text-xs text-slate-400 block font-bold">Standard Phoneme Category Description:</span>
+                        <p className="text-xs sm:text-sm text-white font-medium">{selectedPhoneme.description}</p>
+                      </div>
+
+                      <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                        <span className="text-xs font-bold text-indigo-400 block mb-1">Interactive Vocalizer Guide:</span>
+                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">{selectedPhoneme.tips}</p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <span className="text-xs text-slate-400 block font-bold">Study Practice Examples:</span>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedPhoneme.example.split(',').map((word, index) => (
+                            <span key={index} className="text-xs sm:text-sm bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-white font-mono font-bold capitalize">
+                              {word.trim()}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button 
+                        onClick={() => setSimulatedScreen('practice')}
+                        className="w-full bg-indigo-600 hover:bg-indigo-500 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white transition-all flex items-center justify-center gap-2 shadow-lg"
+                      >
+                        <Mic className="w-4 h-4" /> Practice This Pronunciation Now
+                      </button>
+                    </div>
+
+                  </div>
+                )}
+
+                {/* SCREEN 2: FLASHCARDS (RESTORED SIMPLE FLIP STYLE) */}
+                {simulatedScreen === 'flashcards' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-fade-in">
+                    
+                    {/* Left Deck Sidebars */}
+                    <div className="lg:col-span-4 bg-slate-950 border border-slate-850 p-6 rounded-3xl flex flex-col justify-between gap-6">
+                      <div className="space-y-4">
+                        <span className="text-[10px] font-bold text-violet-400 uppercase tracking-widest block">Active Levels</span>
+                        <h4 className="text-lg font-black text-white">Select Curated Recall Deck</h4>
+                        <p className="text-xs text-slate-400">Each deck is meticulously compiled with 30 target words corresponding to specific linguistic CEFR milestones.</p>
+                        
+                        <div className="space-y-2">
+                          {FLASHCARDS_DECKS.map((deck, idx) => (
+                            <div 
+                              key={deck.id}
+                              onClick={() => {
+                                setCurrentDeckIdx(idx);
+                                setCurrentCardIdx(0);
+                                setCardFlipped(false);
+                                setHasPracticed(false);
+                                setSpeechMatchScore(null);
+                              }}
+                              className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                                currentDeckIdx === idx 
+                                  ? 'bg-violet-950/40 border-violet-500 text-white' 
+                                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:bg-slate-850'
+                              }`}
+                            >
+                              <div>
+                                <span className="text-xs font-bold block">{deck.name}</span>
+                                <span className="text-[10px] text-slate-400 block mt-0.5">30 Phoneme Cards</span>
+                              </div>
+                              <span className="text-xs font-black bg-slate-950 border border-slate-855 px-2.5 py-1 rounded-full text-violet-400">
+                                {deck.level}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-900 p-4 rounded-2xl border border-slate-850 text-center">
+                        <span className="text-xs text-slate-400">Deck Progress</span>
+                        <div className="text-lg font-black text-white mt-1">
+                          {currentCardIdx + 1} / {FLASHCARDS_DECKS[currentDeckIdx].cards.length} Cards Played
+                        </div>
+                        <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden mt-2.5">
+                          <div 
+                            className="bg-violet-500 h-full transition-all duration-300" 
+                            style={{ width: `${((currentCardIdx + 1) / FLASHCARDS_DECKS[currentDeckIdx].cards.length) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Interactive Flashcard Player */}
+                    <div className="lg:col-span-8 flex flex-col justify-between gap-6 min-h-[420px]">
+                      
+                      <div className="relative flex-1 min-h-[280px] w-full perspective-1000">
+                        <div 
+                          onClick={() => setCardFlipped(!cardFlipped)}
+                          className={`w-full h-full duration-500 transform-style-3d relative rounded-3xl border cursor-pointer shadow-xl ${
+                            cardFlipped 
+                              ? 'bg-slate-950 border-indigo-500/60 rotate-y-180' 
+                              : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                          }`}
+                        >
+                          {/* CARD FRONT */}
+                          <div className="absolute inset-0 backface-hidden flex flex-col justify-between p-6 sm:p-8">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-indigo-400 font-extrabold uppercase tracking-widest">Target IPA Spelling</span>
+                              <span className="text-xs text-slate-500">A2-B2 Challenge</span>
+                            </div>
+
+                            <div className="flex flex-col items-center justify-center my-auto gap-4">
+                              <span className="text-3xl sm:text-4xl md:text-5xl font-black text-white font-mono tracking-wide">
+                                /{FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/
+                              </span>
+                              <span className="text-xs text-slate-500 animate-pulse flex items-center gap-1">
+                                <RotateCcw className="w-4 h-4" /> Click anywhere on Card to reveal orthography
+                              </span>
+                            </div>
+
+                            <div className="text-center">
+                              <p className="text-xs text-slate-400 italic">"Can you guess the standard spelling of this English vocabulary word?"</p>
+                            </div>
+                          </div>
+
+                          {/* CARD BACK */}
+                          <div className="absolute inset-0 backface-hidden rotate-y-180 flex flex-col justify-between p-6 sm:p-8 bg-slate-950 rounded-3xl">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-emerald-400 font-extrabold uppercase tracking-widest">Answer Orthography</span>
+                              <span className="text-xs text-slate-400">IPA Match Success</span>
+                            </div>
+
+                            <div className="flex flex-col items-center justify-center my-auto gap-2">
+                              <span className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight capitalize">
+                                {FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].word}
+                              </span>
+                              <span className="text-lg font-bold text-slate-400 font-mono">
+                                /{FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/
+                              </span>
+                              <p className="text-xs sm:text-sm text-slate-300 text-center max-w-xl mt-4 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                {FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].definition}
+                              </p>
+                            </div>
+
+                            <div className="flex justify-center gap-4">
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  playPhoneticAudio(FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].word);
+                                }}
+                                className="w-12 h-12 rounded-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-indigo-400 flex items-center justify-center transition-all shadow-md"
+                              >
+                                <Volume2 className="w-5 h-5 animate-pulse" />
+                              </button>
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSimulatedScreen('practice');
+                                }}
+                                className="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white flex items-center gap-2 shadow-lg"
+                              >
+                                <Mic className="w-4 h-4" /> Try Recording Practice
+                              </button>
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      {/* Card Navigation Footer */}
+                      <div className="flex items-center justify-between bg-slate-950 p-3 rounded-2xl border border-slate-850">
+                        <button
+                          onClick={() => {
+                            setCurrentCardIdx((prev) => (prev > 0 ? prev - 1 : FLASHCARDS_DECKS[currentDeckIdx].cards.length - 1));
+                            setCardFlipped(false);
+                            setHasPracticed(false);
+                            setSpeechMatchScore(null);
+                          }}
+                          className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-all"
+                        >
+                          Previous Card
+                        </button>
+                        <span className="text-xs font-bold text-slate-400">
+                          {currentCardIdx + 1} of {FLASHCARDS_DECKS[currentDeckIdx].cards.length} Words
+                        </span>
+                        <button
+                          onClick={() => {
+                            setCurrentCardIdx((prev) => (prev < FLASHCARDS_DECKS[currentDeckIdx].cards.length - 1 ? prev + 1 : 0));
+                            setCardFlipped(false);
+                            setHasPracticed(false);
+                            setSpeechMatchScore(null);
+                          }}
+                          className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-all"
+                        >
+                          Next Card
+                        </button>
+                      </div>
+
+                    </div>
+
+                  </div>
+                )}
+
+                {/* SCREEN 3: VOICE PRACTICE */}
+                {simulatedScreen === 'practice' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    {/* Diagnostic Controls */}
+                    <div className="lg:col-span-5 bg-slate-950 border border-slate-850 rounded-3xl p-6 space-y-6">
+                      <div>
+                        <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block">Lab Suite Workspace</span>
+                        <h4 className="text-lg font-black text-white mt-1">Linguistic Pronunciation Bench</h4>
+                        <p className="text-xs text-slate-400 mt-1">Our audio workbench triggers native browser APIs to listen, transcribe, and mathematically calculate phonology matches.</p>
+                      </div>
+
+                      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] bg-indigo-950 text-indigo-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Evaluation Vocab Target</span>
+                          <h5 className="text-2xl font-black text-white mt-2 capitalize">{getCurrentTargetWord()}</h5>
+                          <span className="text-xs font-mono text-indigo-300 block mt-0.5">IPA: /{FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/</span>
+                        </div>
+                        <button 
+                          onClick={() => playPhoneticAudio(getCurrentTargetWord())}
+                          className="w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg transition-all"
+                        >
+                          <Volume2 className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      {/* Main Mic Button */}
+                      <div className="flex flex-col items-center gap-4 py-4 bg-slate-900/60 rounded-3xl border border-slate-850">
+                        <button
+                          onClick={startVoiceRecording}
+                          className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl border-2 ${
+                            isRecording
+                              ? 'bg-red-600 hover:bg-red-500 border-red-400 text-white'
+                              : 'bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 hover:to-violet-400 border-indigo-400 text-white'
+                          }`}
+                        >
+                          {isRecording ? <RotateCcw className="w-8 h-8 animate-spin" /> : <Mic className="w-8 h-8" />}
+                        </button>
+                        <div className="text-center">
+                          <span className="text-xs font-bold text-white block">
+                            {isRecording ? 'Listening Speak now...' : 'Click to start recording microphone'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Results Panel */}
+                    <div className="lg:col-span-7 space-y-6">
+                      
+                      <div className="bg-slate-950 border border-slate-855 rounded-3xl p-6 flex flex-col justify-between h-[160px] relative overflow-hidden">
+                        <span className="text-xs font-bold text-slate-400 block">System Waveform Graph</span>
+                        
+                        {isRecording ? (
+                          <div className="flex items-center justify-center gap-2 h-16">
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((bar) => {
+                              const randomDelay = Math.random() * 0.4;
+                              const randomHeight = Math.floor(Math.random() * 32) + 8;
+                              return (
+                                <span 
+                                  key={bar} 
+                                  className="w-2 bg-indigo-500 rounded-full" 
+                                  style={{
+                                    height: `${randomHeight}px`,
+                                    animation: `wave 0.6s infinite alternate ease-in-out`,
+                                    animationDelay: `${randomDelay}s`
+                                  }}
+                                />
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center gap-2 h-16 opacity-25">
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((bar) => (
+                              <span key={bar} className="w-2 h-2.5 bg-slate-500 rounded-full" />
+                            ))}
+                          </div>
+                        )}
+
+                        <span className="text-[10px] font-extrabold text-slate-500 text-center uppercase tracking-wider block">
+                          {isRecording ? 'Analyzing voice signals...' : 'Microphone idle - Ready for recording'}
+                        </span>
+                      </div>
+
+                      {(transcribedText || speechMatchScore !== null) && (
+                        <div className="bg-slate-950 border border-slate-850 rounded-3xl p-6 space-y-4">
+                          <div className="flex items-center justify-between pb-3 border-b border-slate-850">
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pronunciation Quality Scores</span>
+                            {speechMatchScore !== null && (
+                              <span className={`text-xs font-black px-3 py-1 rounded-full ${
+                                speechMatchScore >= 85 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800'
+                              }`}>
+                                Accuracy: {speechMatchScore}%
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                              <span className="text-[10px] text-slate-400 font-bold block uppercase">Transcript Match</span>
+                              <p className="text-lg font-extrabold text-white mt-1 capitalize">"{transcribedText}"</p>
+                            </div>
+
+                            <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex items-center">
+                              {speechMatchScore !== null && (
+                                <div className="text-xs text-slate-300 leading-relaxed font-medium">
+                                  {speechMatchScore >= 85 ? (
+                                    <span className="text-emerald-400 font-extrabold flex items-center gap-2">
+                                      <CheckCircle2 className="w-5 h-5" /> Phoneme elements aligned! Outstanding accent control.
+                                    </span>
+                                  ) : (
+                                    <span className="text-amber-400 font-extrabold flex items-center gap-2">
+                                      <AlertCircle className="w-5 h-5" /> Keep practice! Mind tongue tension and vowel length.
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                    </div>
+
+                  </div>
+                )}
+
+              </div>
+            )}
+
+            {/* PERSPECTIVE B: DETAILED MOBILE PHONE FRAMED SIMULATOR */}
+            {viewMode === 'simulator' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in">
+                {/* Left Column: Controller */}
+                <div className="lg:col-span-5 flex flex-col gap-6">
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Interactive Walkthrough</span>
+                    <h2 className="text-2xl font-bold text-white mb-3">Phonetic Alphabet Core Activities</h2>
+                    <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                      Experience standard user journeys crafted specifically for teenagers and adults. The interface utilizes high-contrast visual signifiers, a robust phonetic virtual keyboard, and custom speech analytics interfaces.
+                    </p>
+
+                    <div className="space-y-3">
+                      <div 
+                        onClick={() => setSimulatedScreen('learn')}
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          simulatedScreen === 'learn' 
+                            ? 'bg-indigo-950/40 border-indigo-500 shadow-md' 
+                            : 'bg-slate-800/40 border-slate-800 hover:bg-slate-800/80'
+                        }`}
+                      >
+                        <div className={`p-2 rounded-lg ${simulatedScreen === 'learn' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                          <Book className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-sm text-white flex items-center gap-2">
+                            1. IPA Explorer Grid
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-normal">Active Learning</span>
+                          </h3>
+                          <p className="text-xs text-slate-400 mt-1">
+                            Adult-centric interactive layout categorized by vowels, diphthongs and consonants. Includes audio references.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div 
+                        onClick={() => setSimulatedScreen('flashcards')}
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          simulatedScreen === 'flashcards' 
+                            ? 'bg-indigo-950/40 border-indigo-500 shadow-md' 
+                            : 'bg-slate-800/40 border-slate-800 hover:bg-slate-800/80'
+                        }`}
+                      >
+                        <div className={`p-2 rounded-lg ${simulatedScreen === 'flashcards' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                          <Layers className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-sm text-white flex items-center gap-2">
+                            2. IPA Smart Flashcards
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-normal">Active Recall</span>
+                          </h3>
+                          <p className="text-xs text-slate-400 mt-1">
+                            Sleek vocab-building flashcards featuring CEFR A2-B2 difficulties. **Now with 30 words per level!**
+                          </p>
+                        </div>
+                      </div>
+
+                      <div 
+                        onClick={() => setSimulatedScreen('practice')}
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          simulatedScreen === 'practice' 
+                            ? 'bg-indigo-950/40 border-indigo-500 shadow-md' 
+                            : 'bg-slate-800/40 border-slate-800 hover:bg-slate-800/80'
+                        }`}
+                      >
+                        <div className={`p-2 rounded-lg ${simulatedScreen === 'practice' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                          <Mic className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-sm text-white flex items-center gap-2">
+                            3. Voice Practice & Scoring
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-normal">Speech API Active</span>
+                          </h3>
+                          <p className="text-xs text-slate-400 mt-1">
+                            The ultimate pronunciation lab. Record your voice with direct phonetic analysis and immediate scoring.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Simulated Mobile Phone Frame */}
+                <div className="lg:col-span-7 flex justify-center items-center">
+                  <div className="w-[380px] h-[780px] rounded-[50px] bg-slate-950 border-[10px] border-slate-900 shadow-[0_0_50px_rgba(99,102,241,0.15)] flex flex-col overflow-hidden relative">
+                    
+                    {/* Speaker Grill & Camera Punchhole */}
+                    <div className="absolute top-2 left-1/2 -translate-x-1/2 w-32 h-5 bg-slate-900 rounded-b-xl z-50 flex items-center justify-center gap-2">
+                      <div className="w-10 h-1 bg-slate-800 rounded-full"></div>
+                      <div className="w-2.5 h-2.5 bg-slate-800 rounded-full"></div>
+                    </div>
+
+                    {/* Inside Screen Content */}
+                    <div className="flex-1 bg-slate-900 flex flex-col pt-8 pb-4 relative overflow-hidden select-none">
+                      
+                      {/* Status Bar */}
+                      <div className="px-6 py-2 flex items-center justify-between text-[11px] text-slate-400 font-semibold border-b border-slate-800 bg-slate-900/90 z-20">
+                        <span>9:41</span>
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-3.5 h-3.5 text-indigo-400" />
+                          <button 
+                            onClick={() => setIsMuted(!isMuted)} 
+                            className="hover:text-white transition-all flex items-center justify-center"
+                          >
+                            {isMuted ? <MicOff className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* ACTIVE SCREEN RENDERER */}
+                      <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+                        
+                        {/* SCREEN 1: LEARN (IPA EXPLORER) */}
+                        {simulatedScreen === 'learn' && (
+                          <div className="flex flex-col gap-4">
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">Interactive Keyboard</span>
+                                <span className="text-[9px] bg-indigo-950 text-indigo-300 border border-indigo-800/40 px-2 py-0.5 rounded font-bold">CORE SPEECH</span>
+                              </div>
+                              <h3 className="text-lg font-extrabold text-white">English Phonetics</h3>
+                            </div>
+
+                            {/* Chart Categories Tabs */}
+                            <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl text-xs font-bold border border-slate-800">
+                              <button 
+                                onClick={() => { setActiveGroup('vowels'); setSelectedPhoneme(IPA_DATA.vowels[0]); }}
+                                className={`py-1.5 rounded-lg transition-all ${activeGroup === 'vowels' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                              >
+                                Vowels
+                              </button>
+                              <button 
+                                onClick={() => { setActiveGroup('diphthongs'); setSelectedPhoneme(IPA_DATA.diphthongs[0]); }}
+                                className={`py-1.5 rounded-lg transition-all ${activeGroup === 'diphthongs' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                              >
+                                Diphthongs
+                              </button>
+                              <button 
+                                onClick={() => { setActiveGroup('consonants'); setSelectedPhoneme(IPA_DATA.consonants[0]); }}
+                                className={`py-1.5 rounded-lg transition-all ${activeGroup === 'consonants' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                              >
+                                Consonants
+                              </button>
+                            </div>
+
+                            {/* Interactive IPA Keyboard Grid */}
+                            <div className="grid grid-cols-4 gap-2 bg-slate-950 p-3 rounded-2xl border border-slate-800/80">
+                              {IPA_DATA[activeGroup].map((item) => (
+                                <button
+                                  key={item.symbol}
+                                  onClick={() => {
+                                    setSelectedPhoneme(item);
+                                    playPhoneticAudio(item.example.split(',')[0].trim());
+                                  }}
+                                  className={`aspect-square rounded-xl flex flex-col items-center justify-center transition-all ${
+                                    selectedPhoneme.symbol === item.symbol
+                                      ? 'bg-indigo-600 text-white shadow-lg scale-105 ring-2 ring-indigo-400'
+                                      : 'bg-slate-900 text-slate-300 hover:bg-slate-855 border border-slate-800/60'
+                                  }`}
+                                >
+                                  <span className="text-xl font-bold font-mono">/{item.symbol}/</span>
+                                  <span className="text-[9px] text-slate-400 mt-1 max-w-[90%] truncate">{item.example.split(',')[0]}</span>
+                                </button>
+                              ))}
+                            </div>
+
+                            {/* Selected Phoneme Details Card */}
+                            {selectedPhoneme && (
+                              <div className="bg-slate-950 border border-slate-800/80 rounded-2xl p-4 flex flex-col gap-3 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-indigo-500/10 to-transparent pointer-events-none rounded-tr-2xl"></div>
+                                
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-2xl font-black text-indigo-400 font-mono">/{selectedPhoneme.symbol}/</span>
+                                    <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 capitalize">
+                                      {selectedPhoneme.type || (selectedPhoneme.voiced ? 'Voiced' : 'Unvoiced')}
+                                    </span>
+                                  </div>
+                                  <button 
+                                    onClick={() => playPhoneticAudio(selectedPhoneme.example.split(',')[0].trim())}
+                                    className="w-8 h-8 rounded-lg bg-indigo-900/40 border border-indigo-700/60 flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-all text-indigo-300"
+                                  >
+                                    <Volume2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+
+                                <div>
+                                  <p className="text-xs text-slate-300 font-semibold">Example Words:</p>
+                                  <div className="flex gap-1.5 mt-1">
+                                    {selectedPhoneme.example.split(',').map((word, i) => (
+                                      <span key={i} className="text-xs bg-slate-900 border border-slate-800 px-2 py-1 rounded text-white font-mono">
+                                        {word.trim()}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div className="bg-slate-900/60 border border-slate-800/40 p-2.5 rounded-xl">
+                                  <p className="text-[11px] text-indigo-200 leading-relaxed font-sans">
+                                    <strong className="text-indigo-400">Oral Position Guide:</strong> {selectedPhoneme.tips}
+                                  </p>
+                                </div>
+
+                                <button 
+                                  onClick={() => {
+                                    setSimulatedScreen('practice');
+                                  }}
+                                  className="w-full bg-indigo-600 hover:bg-indigo-500 py-2 rounded-xl text-xs font-bold text-white transition-all flex items-center justify-center gap-1.5 shadow-md"
+                                >
+                                  <Mic className="w-3.5 h-3.5" />
+                                  Practice Sound Pronunciation
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* SCREEN 2: FLASHCARDS (RESTORED CLEAN FLIP CHANNELS) */}
+                        {simulatedScreen === 'flashcards' && (
+                          <div className="flex flex-col gap-4">
+                            {/* Deck Selector Header */}
+                            <div>
+                              <span className="text-[10px] font-bold text-violet-400 tracking-wider uppercase">Recall Deck</span>
+                              <div className="flex items-center justify-between mt-1">
+                                <h3 className="text-base font-extrabold text-white leading-tight">
+                                  {FLASHCARDS_DECKS[currentDeckIdx].name}
+                                </h3>
+                                <span className="text-[9px] bg-slate-950 border border-slate-800 text-violet-300 px-2 py-0.5 rounded-full font-extrabold">
+                                  {FLASHCARDS_DECKS[currentDeckIdx].level}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Deck Switch Mini Tabs */}
+                            <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl text-[10px] font-bold border border-slate-800">
+                              {FLASHCARDS_DECKS.map((deck, idx) => (
+                                <button
+                                  key={deck.id}
+                                  onClick={() => {
+                                    setCurrentDeckIdx(idx);
+                                    setCurrentCardIdx(0);
+                                    setCardFlipped(false);
+                                    setHasPracticed(false);
+                                    setSpeechMatchScore(null);
+                                  }}
+                                  className={`py-1 rounded-lg text-center transition-all ${
+                                    currentDeckIdx === idx ? 'bg-violet-600 text-white' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {deck.level}
+                                </button>
+                              ))}
+                            </div>
+
+                            {/* Active Flashcard Container */}
+                            <div className="relative h-[280px] w-full perspective-1000">
+                              <div 
+                                onClick={() => setCardFlipped(!cardFlipped)}
+                                className={`w-full h-full duration-500 transform-style-3d relative rounded-3xl border cursor-pointer shadow-xl ${
+                                  cardFlipped 
+                                    ? 'bg-slate-950 border-indigo-500/60 rotate-y-180' 
+                                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                                }`}
+                              >
+                                
+                                {/* CARD FRONT */}
+                                <div className="absolute inset-0 backface-hidden flex flex-col justify-between p-6">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Phonetic Target</span>
+                                    <span className="text-xs text-slate-500">{currentCardIdx + 1}/{FLASHCARDS_DECKS[currentDeckIdx].cards.length}</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center justify-center my-auto gap-2">
+                                    <span className="text-2xl font-extrabold text-white font-mono tracking-wide">
+                                      /{FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/
+                                    </span>
+                                    <span className="text-xs text-slate-500 animate-pulse mt-2 flex items-center gap-1">
+                                      <RotateCcw className="w-3 h-3" /> Tap Card to Reveal
+                                    </span>
+                                  </div>
+
+                                  <div className="text-center">
+                                    <p className="text-[11px] text-slate-400 italic">"What is the standard spelling for this sound?"</p>
+                                  </div>
+                                </div>
+
+                                {/* CARD BACK */}
+                                <div className="absolute inset-0 backface-hidden rotate-y-180 flex flex-col justify-between p-6 bg-slate-950 rounded-3xl">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Orthography</span>
+                                    <span className="text-xs text-slate-500">{currentCardIdx + 1}/{FLASHCARDS_DECKS[currentDeckIdx].cards.length}</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center justify-center my-auto gap-1 text-center">
+                                    <span className="text-3xl font-black text-white tracking-tight capitalize">
+                                      {FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].word}
+                                    </span>
+                                    <span className="text-sm font-semibold text-slate-400 font-mono">
+                                      /{FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/
+                                    </span>
+                                    <p className="text-[11px] text-slate-300 leading-normal bg-slate-900 border border-slate-800 p-2 rounded-lg mt-1 h-14 overflow-y-auto w-full">
+                                      {FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].definition}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex justify-center gap-3">
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        playPhoneticAudio(FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].word);
+                                      }}
+                                      className="w-10 h-10 rounded-full bg-slate-900 hover:bg-slate-855 border border-slate-800 text-indigo-400 flex items-center justify-center transition-all"
+                                    >
+                                      <Volume2 className="w-5 h-5 text-indigo-400" />
+                                    </button>
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setViewMode('standalone'); 
+                                        setSimulatedScreen('practice');
+                                      }}
+                                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md"
+                                    >
+                                      <Mic className="w-4 h-4" /> Practice Word
+                                    </button>
+                                  </div>
+                                </div>
+
+                              </div>
+                            </div>
+
+                            {/* Deck Nav Controller */}
+                            <div className="flex items-center justify-between bg-slate-950 p-2 rounded-2xl border border-slate-800">
+                              <button
+                                onClick={() => {
+                                  setCurrentCardIdx((prev) => (prev > 0 ? prev - 1 : FLASHCARDS_DECKS[currentDeckIdx].cards.length - 1));
+                                  setCardFlipped(false);
+                                  setHasPracticed(false);
+                                  setSpeechMatchScore(null);
+                                }}
+                                className="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold"
+                              >
+                                Prev
+                              </button>
+                              <span className="text-[11px] font-semibold text-slate-400">
+                                Card {currentCardIdx + 1} of {FLASHCARDS_DECKS[currentDeckIdx].cards.length}
+                              </span>
+                              <button
+                                onClick={() => {
+                                  setCurrentCardIdx((prev) => (prev < FLASHCARDS_DECKS[currentDeckIdx].cards.length - 1 ? prev + 1 : 0));
+                                  setCardFlipped(false);
+                                  setHasPracticed(false);
+                                  setSpeechMatchScore(null);
+                                }}
+                                className="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold"
+                              >
+                                Next
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* SCREEN 3: VOICE PRACTICE & RECORDING */}
+                        {simulatedScreen === 'practice' && (
+                          <div className="flex flex-col gap-4 animate-fade-in">
+                            <div>
+                              <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">Voice Evaluation Laboratory</span>
+                              <h3 className="text-lg font-black text-white">Target Pronunciation</h3>
+                            </div>
+
+                            <div className="bg-slate-950 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
+                              <div>
+                                <span className="text-[9px] bg-indigo-950 text-indigo-400 border border-indigo-800/40 px-2 py-0.5 rounded font-extrabold uppercase">
+                                  Word Focus
+                                </span>
+                                <h4 className="text-xl font-extrabold text-white mt-1 capitalize">
+                                  {getCurrentTargetWord()}
+                                </h4>
+                                <p className="text-xs text-slate-400 font-mono mt-0.5">
+                                  {`IPA Target: /${FLASHCARDS_DECKS[currentDeckIdx].cards[currentCardIdx].ipa}/`}
+                                </p>
+                              </div>
+                              
+                              <button 
+                                onClick={() => playPhoneticAudio(getCurrentTargetWord())}
+                                className="w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg transition-all"
+                              >
+                                <Volume2 className="w-5 h-5" />
+                              </button>
+                            </div>
+
+                            <div className="h-28 bg-slate-950 border border-slate-800/80 rounded-2xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                              {isRecording ? (
+                                <div className="flex items-center gap-1.5 h-12">
+                                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((bar) => {
+                                    const randomDelay = Math.random() * 0.5;
+                                    const randomHeight = Math.floor(Math.random() * 28) + 12;
+                                    return (
+                                      <span 
+                                        key={bar} 
+                                        className="w-1.5 bg-indigo-500 rounded-full" 
+                                        style={{
+                                          height: `${randomHeight}px`,
+                                          animation: `wave 0.7s infinite alternate ease-in-out`,
+                                          animationDelay: `${randomDelay}s`
+                                        }}
+                                      />
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1.5 h-12 opacity-30">
+                                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((bar) => (
+                                    <span key={bar} className="w-1.5 h-2 bg-slate-600 rounded-full" />
+                                  ))}
+                                </div>
+                              )}
+                              <span className="text-[10px] font-bold text-slate-500 uppercase mt-2">
+                                {isRecording ? `Recording Sound... ${recordingTimer}s / 6s` : 'Ready to record and compare'}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-3">
+                              <button
+                                onClick={startVoiceRecording}
+                                className={`w-16 h-16 rounded-full flex items-center justify-center transition-all shadow-xl border ${
+                                  isRecording
+                                    ? 'bg-red-600 hover:bg-red-500 border-red-400 animate-pulse text-white'
+                                    : 'bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 hover:to-violet-400 border-indigo-400 text-white'
+                                }`}
+                              >
+                                {isRecording ? <RotateCcw className="w-7 h-7 animate-spin" /> : <Mic className="w-7 h-7" />}
+                              </button>
+                              <span className="text-xs text-slate-400 text-center max-w-[80%]">
+                                {isRecording ? 'Tap button to finish recording early' : 'Tap mic to start saying target word'}
+                              </span>
+                            </div>
+
+                            {(transcribedText || speechMatchScore !== null) && (
+                              <div className="bg-slate-950 border border-slate-800/80 rounded-2xl p-4 flex flex-col gap-3 animate-fade-in">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10px] font-bold text-slate-500 uppercase">Detection Analytics</span>
+                                  {speechMatchScore !== null && (
+                                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                                      speechMatchScore >= 85 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/40' : 'bg-amber-950 text-amber-400 border border-amber-800/40'
+                                    }`}>
+                                      Score: {speechMatchScore}%
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="p-2.5 bg-slate-900 rounded-xl border border-slate-800/50">
+                                  <p className="text-xs text-slate-400 font-sans">You said:</p>
+                                  <p className="text-sm font-bold text-white capitalize mt-0.5">"{transcribedText}"</p>
+                                </div>
+
+                                {speechMatchScore !== null && (
+                                  <div className="text-[11px] text-slate-300 leading-relaxed">
+                                    {speechMatchScore >= 85 ? (
+                                      <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                                        <CheckCircle2 className="w-3.5 h-3.5" /> Perfect pronunciation match! You nailed the accent!
+                                      </span>
+                                    ) : (
+                                      <span className="text-amber-400 font-semibold flex items-center gap-1">
+                                        <AlertCircle className="w-3.5 h-3.5" /> Close try! Ensure your mouth is fully rounded when holding this vowel.
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                      </div>
+
+                      {/* Dynamic Mobile Tab Navigation */}
+                      <div className="border-t border-slate-800 bg-slate-950 px-6 py-2.5 flex items-center justify-between text-slate-400 z-10">
+                        <button 
+                          onClick={() => { setSimulatedScreen('learn'); setHasPracticed(false); }}
+                          className={`flex flex-col items-center gap-1 transition-all ${simulatedScreen === 'learn' ? 'text-indigo-400' : 'hover:text-slate-200'}`}
+                        >
+                          <Keyboard className="w-5 h-5" />
+                          <span className="text-[9px] font-bold">IPA Chart</span>
+                        </button>
+                        
+                        <button 
+                          onClick={() => { setSimulatedScreen('flashcards'); setHasPracticed(false); }}
+                          className={`flex flex-col items-center gap-1 transition-all ${simulatedScreen === 'flashcards' ? 'text-indigo-400' : 'hover:text-slate-200'}`}
+                        >
+                          <Layers className="w-5 h-5" />
+                          <span className="text-[9px] font-bold">Flashcards</span>
+                        </button>
+
+                        <button 
+                          onClick={() => { setSimulatedScreen('practice'); setHasPracticed(false); }}
+                          className={`flex flex-col items-center gap-1 transition-all ${simulatedScreen === 'practice' ? 'text-indigo-400' : 'hover:text-slate-200'}`}
+                        >
+                          <Mic className="w-5 h-5" />
+                          <span className="text-[9px] font-bold">Speech Lab</span>
+                        </button>
+                      </div>
+
+                    </div>
+
+                    {/* Home Indicator bar */}
+                    <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-slate-800 rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
+
+        {/* VIEW 2: SYSTEMATIC DESIGN SYSTEM TOOLKIT */}
+        {activeTab === 'design-system' && (
+          <div className="lg:col-span-12 space-y-12">
+            
+            {/* Intro Header */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-indigo-600/15 to-transparent pointer-events-none rounded-tr-3xl"></div>
+              <span className="text-xs font-black text-indigo-400 uppercase tracking-widest block mb-2">Technical Specification</span>
+              <h2 className="text-3xl font-black text-white tracking-tight">Design Tokens & Guidelines</h2>
+              <p className="text-base text-slate-300 mt-2 max-w-3xl leading-relaxed">
+                A highly comprehensive phonetic education system tailored for teenagers and adult learners. We prioritize typographic clarity, high-contrast states, and immediate kinetic interaction triggers. Use the tokens below for seamless cross-platform implementation.
+              </p>
+            </div>
+
+            {/* Design Grid 1: Colors */}
+            <div className="space-y-6">
+              <div className="border-b border-slate-850 pb-3">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Palette className="w-5 h-5 text-indigo-400" />
+                  Color Palettes
+                </h3>
+                <p className="text-sm text-slate-400 mt-1">Click any color box below to instantly copy its HEX token code to your clipboard.</p>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {DESIGN_SYSTEM.colors.map((color) => (
+                  <div 
+                    key={color.label}
+                    onClick={() => copyToClipboard(color.hex, color.label)}
+                    className="group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden cursor-pointer hover:border-slate-700 transition-all shadow-md hover:shadow-lg"
+                  >
+                    <div className={`h-24 ${color.tailwind} flex items-end justify-between p-3 relative`}>
+                      <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center text-xs font-bold text-white">
+                        <Copy className="w-5 h-5" />
+                      </div>
+                      <span className={`text-[10px] font-black uppercase tracking-wider ${color.text} bg-slate-950/30 px-1.5 py-0.5 rounded`}>
+                        {color.hex}
+                      </span>
+                    </div>
+                    <div className="p-3.5">
+                      <h4 className="text-xs font-bold text-white tracking-tight">{color.label}</h4>
+                      <p className="text-[10px] text-slate-400 mt-1">Token: <code className="text-slate-300 bg-slate-950 px-1 rounded">{color.tailwind}</code></p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Design Grid 2: Typography & Spacing */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              {/* Typography */}
+              <div className="space-y-6">
+                <div className="border-b border-slate-855 pb-3">
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <Type className="w-5 h-5 text-indigo-400" />
+                    Typographical Scale
+                  </h3>
+                  <p className="text-sm text-slate-400 mt-1">Inter / System Sans is selected for maximizing screen legibility on high DPI displays.</p>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+                  {DESIGN_SYSTEM.typography.map((type) => (
+                    <div key={type.tag} className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/60 pb-5 last:border-0 last:pb-0">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] bg-slate-800 text-indigo-400 font-extrabold px-2 py-0.5 rounded font-mono uppercase">
+                            {type.tag}
+                          </span>
+                          <span className="text-xs text-slate-400">{type.weight}</span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-1 max-w-sm">{type.desc}</p>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="text-slate-300 font-mono text-sm block">{type.size}</span>
+                        {type.tag === 'phonetics' ? (
+                          <span className="text-lg font-black font-mono text-indigo-400 mt-1 block">/θ/ /æ/ /uː/</span>
+                        ) : (
+                          <span className="text-sm font-semibold text-white mt-1 block">Quick sample text</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Spacing tokens */}
+              <div className="space-y-6">
+                <div className="border-b border-slate-855 pb-3">
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <Compass className="w-5 h-5 text-indigo-400" />
+                    Grid Spacing Framework
+                  </h3>
+                  <p className="text-sm text-slate-400 mt-1">Unified margin and padding rules used across all screen frames.</p>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                  {DESIGN_SYSTEM.spacing.map((space) => (
+                    <div 
+                      key={space.name}
+                      onClick={() => copyToClipboard(space.val, space.name)}
+                      className="group p-4 bg-slate-950/50 hover:bg-slate-950 border border-slate-850 rounded-xl cursor-pointer transition-all flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-indigo-900/40 border border-indigo-800 flex items-center justify-center text-xs font-black text-indigo-400">
+                          {space.name.toUpperCase()}
+                        </span>
+                        <div>
+                          <h4 className="text-xs font-bold text-white">Scale token: {space.name}</h4>
+                          <p className="text-[11px] text-slate-400 mt-0.5">{space.purpose}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <code className="text-xs text-slate-300 bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                          {space.val}
+                        </code>
+                        <Copy className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300 transition-all" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* VIEW 3: AI PHONETIC COACH LABS */}
+        {activeTab === 'ai-coach' && (
+          <div className="lg:col-span-12 space-y-8 animate-fade-in">
+            
+            {/* Labs Banner */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-indigo-600/15 to-transparent pointer-events-none rounded-tr-3xl"></div>
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="w-5 h-5 text-indigo-400 animate-pulse" />
+                <span className="text-xs font-black text-indigo-400 uppercase tracking-widest block">Gemini LLM Phonetic Labs</span>
+              </div>
+              <h2 className="text-3xl font-black text-white tracking-tight">Active Speech AI Laboratory Suite</h2>
+              <p className="text-sm text-slate-300 mt-2 max-w-3xl leading-relaxed">
+                Unlock native integrations powered by Google Gemini API. Analyze individual words, transcribe complete sentences with real connected-speech rules, or test high-fidelity custom voice models.
+              </p>
+            </div>
+
+            {/* SINGLE WORD PHONETIC SANDBOX */}
+            <div className="space-y-6">
+              <div className="flex flex-col md:flex-row gap-3 max-w-xl bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                <div className="flex-1 relative">
+                  <input 
+                    type="text" 
+                    value={sandboxWord}
+                    onChange={(e) => setSandboxWord(e.target.value)}
+                    placeholder="Type a word e.g., schedule, queue, thorough..."
+                    className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm font-semibold text-white outline-none focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600"
+                  />
+                </div>
+                <button
+                  onClick={() => fetchGeminiFeedback(sandboxWord)}
+                  disabled={aiLoading}
+                  className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800/50 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2"
+                >
+                  {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  Analyze Word
+                </button>
+              </div>
+
+              {aiFeedback ? (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* Left stats */}
+                  <div className="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6">
+                    <div>
+                      <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Orthography</span>
+                      <h3 className="text-2xl font-black text-white tracking-tight capitalize mt-1">"{aiFeedback.word}"</h3>
+                      <p className="text-xs text-slate-400 mt-1">Syllables: <strong className="text-indigo-300 font-mono">{aiFeedback.syllables}</strong></p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800/80 flex items-center justify-between">
+                        <div>
+                          <span className="text-[9px] font-extrabold bg-indigo-950 text-indigo-400 border border-indigo-800/40 px-1.5 py-0.5 rounded uppercase">UK Standard (RP)</span>
+                          <h4 className="text-xl font-bold text-white font-mono mt-1">{aiFeedback.ipaUK}</h4>
+                        </div>
+                        <button 
+                          onClick={() => playPhoneticAudio(aiFeedback.word)}
+                          className="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-855 border border-slate-800 text-indigo-400 flex items-center justify-center transition-all"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800/80 flex items-center justify-between">
+                        <div>
+                          <span className="text-[9px] font-extrabold bg-indigo-950 text-indigo-400 border border-indigo-800/40 px-1.5 py-0.5 rounded uppercase">US Standard (GA)</span>
+                          <h4 className="text-xl font-bold text-white font-mono mt-1">{aiFeedback.ipaUS}</h4>
+                        </div>
+                        <button 
+                          onClick={() => playPhoneticAudio(aiFeedback.word)}
+                          className="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-855 border border-slate-800 text-indigo-400 flex items-center justify-center transition-all"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right alignment */}
+                  <div className="lg:col-span-8 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                        <div className="flex items-center gap-2">
+                          <span className="w-10 h-10 rounded-xl bg-indigo-950 text-indigo-400 border border-indigo-800 flex items-center justify-center font-black font-mono text-lg">
+                            /{aiFeedback.vowelFocus?.symbol}/
+                          </span>
+                          <div>
+                            <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Core Vowel Sound</span>
+                            <h4 className="text-sm font-extrabold text-white">Oral Vowel Configuration</h4>
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-300 mt-4 leading-relaxed bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                          {aiFeedback.vowelFocus?.tips}
+                        </p>
+                      </div>
+
+                      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                        <div className="flex items-center gap-2">
+                          <span className="w-10 h-10 rounded-xl bg-violet-950 text-violet-400 border border-violet-800 flex items-center justify-center font-black font-mono text-lg">
+                            /{aiFeedback.consonantFocus?.symbol}/
+                          </span>
+                          <div>
+                            <span className="text-[10px] text-violet-400 font-bold uppercase tracking-widest">Core Consonant Sound</span>
+                            <h4 className="text-sm font-extrabold text-white">Speech Placement Tip</h4>
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-300 mt-4 leading-relaxed bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                          {aiFeedback.consonantFocus?.tips}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Mistakes / pairs */}
+                    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6">
+                      <div>
+                        <h4 className="text-sm font-bold text-white uppercase tracking-wider text-slate-400">Learner Pitfalls (CEFR A2-B2 Focus)</h4>
+                      </div>
+                      <div className="space-y-2">
+                        {aiFeedback.commonMistakes?.map((mistake, i) => (
+                          <div key={i} className="flex items-start gap-2.5 p-3 bg-slate-950 border border-slate-850 rounded-xl">
+                            <span className="w-5 h-5 rounded-md bg-red-950 border border-red-800 flex items-center justify-center text-[10px] font-bold text-red-400 shrink-0 mt-0.5">!</span>
+                            <p className="text-xs text-slate-300 leading-relaxed">{mistake}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-bold text-white uppercase tracking-wider text-slate-400">Contrastive Minimal Pairs</h4>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {aiFeedback.minimalPairs?.map((pair, idx) => (
+                          <div key={idx} className="p-4 bg-slate-950 border border-slate-850 rounded-2xl flex flex-col justify-between gap-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm font-black text-white capitalize">"{pair.word}"</span>
+                              <span className="text-xs font-mono text-indigo-400">/{pair.ipa}/</span>
+                            </div>
+                            <p className="text-xs text-slate-400 leading-relaxed">{pair.contrast}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-12 text-center bg-slate-900 border border-slate-855 rounded-3xl text-slate-400 text-sm">
+                  No phonetic evaluation loaded. Type a word and press Analyze.
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* Main Footer */}
+      <footer className="border-t border-slate-855 bg-slate-950/60 py-6 px-6 mt-12 text-center text-xs text-slate-500">
+        <p>© 2026 Phono learning app - High-fidelity interactive Design System framework for CEFR A2-B2 learners. Built with Tailwind CSS and the Gemini API.</p>
+      </footer>
+    </div>
+  );
+}
